@@ -8,9 +8,9 @@
 * Müşahidə olunan HTTP status kodları: `200 OK`, `429` (`Retry-After: 2` başlığı ilə) və `503`.
 
 ## 2. Log Statistikası (`logs/pipeline.log`)
-* **Cəmi HTTP sorğu:** `55` (`200`: `48`, `429`: `1`, `503`: `6`)
-* **Təkrar cəhd (`RETRY`):** `7`
-* **Ən uzun gözləmə:** `2.09 san` (`2026-11-05`, `page=3`, `429` — `Retry-After: 2` + jitter)
+* **Cəmi HTTP sorğu:** `106` (`200`: `90`, `429`: `5`, `503`: `11`)
+* **Təkrar cəhd (`RETRY`):** `16`
+* **Ən uzun gözləmə:** `2.49 san` (`429` cavabında `Retry-After: 2` + jitter)
 * **İdempotentlik sübutu:** `2026-11-03` tarixi `ON CONFLICT (sensor, day)` upsert ilə 2 dəfə ardıcıl yükləndi; hər iki halda `COUNT(*) = 4` qaldı.
 * **Backfill (`2026-11-01` – `2026-11-07`):** `gold_daily` cədvəlində cəmi `28` sətir (`7 gün × 4 sensor`).
 
