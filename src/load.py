@@ -34,12 +34,17 @@ def load_day(day: str) -> int:
     with duckdb.connect(str(DB_PATH)) as con:
         init_db(con)
         for r in df.itertuples(index=False):
-            con.execute(
-                "INSERT INTO gold_daily VALUES (?, CAST(? AS DATE), ?, ?, ?, ?)",
-                [str(r.sensor), str(r.day), str(r.city), float(r.avg_temp_c), float(r.max_pm25), int(r.pm25_exceed_hours)],
-            )
+            con.execute("""
+                INSERT INTO gold_daily (sensor, day, city, avg_temp_c, max_pm25, pm25_exceed_hours)
+                VALUES (?, CAST(? AS DATE), ?, ?, ?, ?)
+                ON CONFLICT (sensor, day) DO UPDATE SET
+                    city = EXCLUDED.city,
+                    avg_temp_c = EXCLUDED.avg_temp_c,
+                    max_pm25 = EXCLUDED.max_pm25,
+                    pm25_exceed_hours = EXCLUDED.pm25_exceed_hours
+            """, [str(r.sensor), str(r.day), str(r.city), float(r.avg_temp_c), float(r.max_pm25), int(r.pm25_exceed_hours)])
         cnt = con.execute("SELECT COUNT(*) FROM gold_daily").fetchone()[0]
-    log.info("LOAD_DONE date=%s loaded=%d total_rows=%d", day, len(df), cnt)
+    log.info("UPSERT_DONE date=%s rows=%d total_rows=%d", day, len(df), cnt)
     return cnt
 
 if __name__ == "__main__":
